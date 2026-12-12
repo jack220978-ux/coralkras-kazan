@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#070b16">
   <title>Coralkras - порошковая покраска дисков в Казани</title>
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=mobile1">
   <script src="assets/three.min.js" defer></script>
-  <script src="wheel.js" defer></script>
-  <script src="site.js" defer></script>
+  <script src="wheel.js?v=mobile1" defer></script>
+  <script src="site.js?v=mobile1" defer></script>
 </head>
 <body>
   <header class="header">
@@ -20,10 +20,9 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span>CORALKRAS</span>
       </a>
-      <nav aria-label="Разделы сайта">
-        <a href="#primerka">Примерка</a>
-        <a href="index.html#uslugi">Все услуги</a>
-        <a href="#kontakt">Контакты</a>
+      <nav class="page-nav" aria-label="Страницы Coralkras">
+        <a href="index.html">Покраска металла</a>
+        <a href="diski.html" aria-current="page">3D-примерка дисков</a>
       </nav>
       <a class="button button-main header-cta" href="#kontakt">Узнать стоимость</a>
     </div>
@@ -51,6 +50,7 @@
                 <span class="viewer-hint" id="viewer-hint">Потяните, чтобы повернуть</span>
               </div>
               <div class="rotation" aria-label="Поворот диска">
+                <button class="motion-toggle" type="button" id="motion-toggle" aria-label="Автовращение" aria-pressed="false" hidden><span class="motion-full">Автовращение</span><span class="motion-short" aria-hidden="true">Авто</span></button>
                 <button type="button" id="turn-left" aria-label="Повернуть влево">←</button>
                 <button type="button" id="turn-right" aria-label="Повернуть вправо">→</button>
               </div>

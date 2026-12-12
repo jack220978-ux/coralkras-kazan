@@ -8,12 +8,11 @@
   <meta name="theme-color" content="#070b16">
   <title>Порошковая покраска металла в Казани - Coralkras</title>
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="metal.css">
-  <link rel="prefetch" href="site.js" as="script">
+  <link rel="stylesheet" href="style.css?v=mobile1">
+  <link rel="stylesheet" href="metal.css?v=production1">
   <script src="assets/three.min.js" defer></script>
-  <script src="wheel.js" defer></script>
-  <script src="metal.js" defer></script>
+  <script src="wheel.js?v=mobile1" defer></script>
+  <script src="metal.js?v=mobile1" defer></script>
 </head>
 <body class="metal-home">
   <header class="header">
@@ -21,10 +20,9 @@
       <a class="brand" href="index.html" aria-current="page">
         <span class="brand-mark" aria-hidden="true"></span><span>CORALKRAS</span>
       </a>
-      <nav aria-label="Разделы сайта">
-        <a href="#uslugi">Что красим</a>
+      <nav class="page-nav" aria-label="Страницы Coralkras">
+        <a href="index.html" aria-current="page">Покраска металла</a>
         <a href="diski.html">3D-примерка дисков</a>
-        <a href="#kontakt">Контакты</a>
       </nav>
       <a class="button button-main header-cta" href="#kontakt">Расчёт по фото</a>
     </div>
@@ -53,6 +51,7 @@
                 <span class="viewer-hint" id="part-hint">Потяните, чтобы повернуть</span>
               </div>
               <div class="rotation" aria-label="Поворот детали">
+                <button class="motion-toggle" type="button" id="motion-toggle" aria-label="Автовращение" aria-pressed="false" hidden><span class="motion-full">Автовращение</span><span class="motion-short" aria-hidden="true">Авто</span></button>
                 <button type="button" id="part-left" aria-label="Повернуть влево">←</button>
                 <button type="button" id="part-right" aria-label="Повернуть вправо">→</button>
               </div>
@@ -97,38 +96,45 @@
             <h3>Авто</h3>
             <p>Колёсные диски, суппорты и другие металлические детали автомобиля.</p>
           </div>
-          <a class="object-link" href="diski.html">Примерить цвет диска <span aria-hidden="true">↗</span></a>
+          <a class="object-link" href="#kontakt" data-item="Колёсные диски или автодетали">Уточнить по фото <span aria-hidden="true">↗</span></a>
         </article>
         <article class="object">
           <div>
             <h3>Мото</h3>
             <p>Металлические мотодетали. Подножки, рамы и кронштейны можно показать мастеру на фото.</p>
           </div>
-          <div class="object-actions">
-            <a class="object-link" href="#scena" data-show-part="moto">Посмотреть в 3D <span aria-hidden="true">↗</span></a>
-            <a class="link-quiet" href="#kontakt" data-item="Мотодетали">Уточнить по фото</a>
-          </div>
+          <a class="object-link" href="#kontakt" data-item="Мотодетали">Уточнить по фото <span aria-hidden="true">↗</span></a>
         </article>
         <article class="object">
           <div>
             <h3>Вело</h3>
             <p>Велосипедные рамы и вилки из металла. Возможность покраски уточним по фото.</p>
           </div>
-          <div class="object-actions">
-            <a class="object-link" href="#scena" data-show-part="velo">Посмотреть в 3D <span aria-hidden="true">↗</span></a>
-            <a class="link-quiet" href="#kontakt" data-item="Велосипедная рама или вилка">Уточнить по фото</a>
-          </div>
+          <a class="object-link" href="#kontakt" data-item="Велосипедная рама или вилка">Уточнить по фото <span aria-hidden="true">↗</span></a>
         </article>
         <article class="object">
           <div>
             <h3>Для дома и производства</h3>
             <p>Секции заборов, профили, трубы и другие изделия. Для крупных деталей укажите габариты.</p>
           </div>
-          <div class="object-actions">
-            <a class="object-link" href="#scena" data-show-part="frame">Посмотреть в 3D <span aria-hidden="true">↗</span></a>
-            <a class="link-quiet" href="#kontakt" data-item="Изделие из металла">Уточнить по фото</a>
-          </div>
+          <a class="object-link" href="#kontakt" data-item="Изделие из металла">Уточнить по фото <span aria-hidden="true">↗</span></a>
         </article>
+      </div>
+    </section>
+
+    <section class="wrap production" aria-labelledby="production-title">
+      <figure class="production-photo">
+        <img src="assets/pokraska-diskov.webp" alt="На подвешенный диск наносят порошковую краску" width="800" height="533" loading="lazy" decoding="async">
+        <figcaption>Иллюстрация нанесения порошковой краски</figcaption>
+      </figure>
+      <div>
+        <h2 id="production-title">Как проходит покраска</h2>
+        <dl class="production-steps">
+          <div><dt>Подготовка металла</dt><dd>Поверхность очищают от загрязнений. Если есть ржавчина или старое покрытие, способ подготовки подбирают по состоянию детали.</dd></div>
+          <div><dt>Нанесение порошка</dt><dd>На подготовленную деталь наносят порошковую краску выбранного цвета и фактуры.</dd></div>
+          <div><dt>Запекание покрытия</dt><dd>Деталь нагревают в печи. Порошок расплавляется и образует сплошное покрытие.</dd></div>
+        </dl>
+        <a class="object-link" href="#kontakt">Уточнить подготовку по фото <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
@@ -136,7 +142,7 @@
       <div class="wrap quote-inner">
         <div class="quote-copy">
           <h2 id="quote-title">Расчёт по фото</h2>
-          <p>Опишите изделие и укажите габариты. Кнопка подготовит текст для WhatsApp. Фото можно приложить в чате.</p>
+          <p>Покажите изделие целиком и снимите крупным планом ржавчину, сколы или старое покрытие. По снимкам и размерам мастеру будет проще оценить работу.</p>
           <address>
             <strong>Coralkras</strong>
             <a href="tel:+79047602766">+7 (904) 760-27-66</a>
@@ -159,8 +165,22 @@
             <label for="quantity">Количество
               <input id="quantity" name="quantity" type="number" min="1" max="9999" step="1" value="1" required inputmode="numeric">
             </label>
+            <label class="quote-wide" for="work-details">Пожелания к работе
+              <textarea id="work-details" name="details" rows="2" maxlength="400" placeholder="Например, графитовый мат, есть ржавчина"></textarea>
+            </label>
           </div>
-          <button class="button button-main" type="submit">Написать в WhatsApp <span aria-hidden="true">↗</span></button>
+          <div class="quote-photos">
+            <label for="quote-photos">Фото изделия</label>
+            <input id="quote-photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple aria-describedby="photo-guide photo-feedback">
+            <p class="form-hint" id="photo-guide">До 4 фото, до 15 МБ каждое.</p>
+            <ul class="photo-list" id="photo-list" aria-label="Выбранные фото" hidden></ul>
+            <p class="form-hint" id="photo-feedback" role="status"></p>
+          </div>
+          <div class="quote-actions">
+            <button class="button button-main" id="share-quote" type="submit" value="share" hidden>Поделиться фото и заявкой <span aria-hidden="true">↗</span></button>
+            <button class="button button-outline" id="open-quote-chat" type="submit" value="chat">Открыть WhatsApp <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="form-hint" id="quote-feedback" role="status">WhatsApp откроется с готовым текстом. Фото можно приложить в чате.</p>
         </form>
       </div>
     </section>

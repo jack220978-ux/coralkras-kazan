@@ -108,6 +108,7 @@ const coralkrasParts = {
   const stage = document.querySelector("#viewer");
   const canvas = document.querySelector("#wheel-3d");
   const frame = document.querySelector("#scene-space");
+  const motion = CoralkrasWheel.mountMotion(frame, document.querySelector("#motion-toggle"));
   const form = document.querySelector("#quote-form");
   const item = document.querySelector("#item");
   const poster = frame.querySelector("img");
@@ -117,7 +118,7 @@ const coralkrasParts = {
   const hint = document.querySelector("#part-hint");
   const buttons = Array.from(document.querySelectorAll("[data-select-part]"));
   const models = {};
-  let selected = "frame";
+  let selected = location.hash === "#primerka" ? "disk" : "frame";
   let scene;
   let active3D = false;
   const picker = CoralkrasWheel.mountPicker(controls, ({ model, paint, finish }) => {
@@ -151,15 +152,19 @@ const coralkrasParts = {
   function setViewerMode(active) {
     active3D = active;
     stage.classList.toggle("has-3d",active);
+    if (!active) stage.classList.remove("is-rendered");
+    frame.classList.toggle("is-preview", !active);
     canvas.setAttribute("aria-hidden",String(!active));
     canvas.tabIndex = active ? 0 : -1;
-    hint.textContent = active ? "Потяните, чтобы повернуть" : "Изображение детали";
+    hint.textContent = active ? "Потяните, чтобы повернуть" : "Эскиз · потяните для наклона";
   }
 
   setViewerMode(false);
+  CoralkrasWheel.bindRotation(canvas, frame, () => active3D ? scene : null,
+    document.querySelector("#part-left"), document.querySelector("#part-right"));
   if (window.THREE) {
     try {
-      scene = CoralkrasWheel.create3D(canvas, frame, (T, root, material) => {
+      scene = CoralkrasWheel.create3D(canvas, frame, motion, (T, root, material) => {
         let wheelDesigns;
         for (const [id, part] of Object.entries(coralkrasParts)) {
           const model = new T.Group();
@@ -171,7 +176,6 @@ const coralkrasParts = {
         return wheelDesigns;
       });
       setViewerMode(true);
-      CoralkrasWheel.bindRotation(canvas, scene, document.querySelector("#part-left"), document.querySelector("#part-right"));
       canvas.addEventListener("webglcontextlost", event => {
         event.preventDefault();
         scene.suspend();
@@ -193,14 +197,96 @@ const coralkrasParts = {
     link.addEventListener("click", () => showPart(link.dataset.showPart));
   }
 
+  let suggestedItem = "";
   for (const link of document.querySelectorAll("[data-item]")) {
     link.addEventListener("click", () => {
-      if (!item.value.trim()) item.value = link.dataset.item;
+      if (!item.value.trim() || item.value === suggestedItem) {
+        suggestedItem = link.dataset.item;
+        item.value = suggestedItem;
+        item.setCustomValidity("");
+      }
     });
   }
 
+  const photoInput = document.querySelector("#quote-photos");
+  const photoList = document.querySelector("#photo-list");
+  const photoFeedback = document.querySelector("#photo-feedback");
+  const quoteFeedback = document.querySelector("#quote-feedback");
+  const shareButton = document.querySelector("#share-quote");
+  const chatButton = document.querySelector("#open-quote-chat");
+  const photos = new Map();
+  const maxPhotos = 4;
+  const maxPhotoSize = 15 * 1024 * 1024;
+
+  function updatePhotoOptions() {
+    const files = [...photos.values()];
+    photoList.hidden = files.length === 0;
+    shareButton.hidden = !(files.length && navigator.share && navigator.canShare?.({ files }));
+    chatButton.classList.toggle("button-main", shareButton.hidden);
+    chatButton.classList.toggle("button-outline", !shareButton.hidden);
+    quoteFeedback.textContent = shareButton.hidden
+      ? "WhatsApp откроется с готовым текстом. Фото можно приложить в чате."
+      : "В меню «Поделиться» выберите приложение и чат Coralkras. Через «Открыть WhatsApp» фото нужно приложить в чате.";
+  }
+
+  function photoKey(file) {
+    return JSON.stringify([file.name, file.size, file.lastModified]);
+  }
+
+  function addPhoto(file, key) {
+    photos.set(key, file);
+    const row = document.createElement("li");
+    const name = document.createElement("span");
+    name.className = "photo-name";
+    name.textContent = file.name;
+    const preview = document.createElement("img");
+    const previewUrl = URL.createObjectURL(file);
+    preview.src = previewUrl;
+    preview.alt = "";
+    preview.addEventListener("error", () => {
+      const placeholder = document.createElement("span");
+      placeholder.className = "photo-placeholder";
+      preview.replaceWith(placeholder);
+    }, { once: true });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Убрать";
+    remove.setAttribute("aria-label", "Убрать фото " + file.name);
+    remove.addEventListener("click", () => {
+      URL.revokeObjectURL(previewUrl);
+      photos.delete(key);
+      row.remove();
+      photoFeedback.textContent = "";
+      updatePhotoOptions();
+      photoInput.focus();
+    });
+    row.append(preview, name, remove);
+    photoList.append(row);
+  }
+
+  photoInput.addEventListener("change", () => {
+    const errors = new Set();
+    for (const file of photoInput.files) {
+      const key = photoKey(file);
+      if (photos.has(key)) continue;
+      if (!/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name) || file.size === 0) {
+        errors.add("Выберите фото в JPG, PNG, WebP или HEIC.");
+      } else if (file.size > maxPhotoSize) {
+        errors.add("Файл больше 15 МБ. Выберите фото меньшего размера.");
+      } else if (photos.size >= maxPhotos) {
+        errors.add("Можно добавить до 4 фото.");
+      } else {
+        addPhoto(file, key);
+      }
+    }
+    photoInput.value = "";
+    photoFeedback.textContent = [...errors].join(" ");
+    updatePhotoOptions();
+  });
+  updatePhotoOptions();
+
   item.addEventListener("input", () => item.setCustomValidity(""));
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     const data = new FormData(form);
     const product = data.get("item").trim();
@@ -209,15 +295,32 @@ const coralkrasParts = {
       item.reportValidity();
       return;
     }
-    const message = [
+    const details = data.get("details").trim();
+    const lines = [
       "Здравствуйте! Нужен расчёт порошковой покраски.",
       "Изделие: " + product,
       "Габариты: " + (data.get("size").trim() || "уточню позже"),
       "Количество: " + data.get("quantity"),
-      "Фото изделия приложу в чате.",
-    ].join("\n");
+    ];
+    if (details) lines.push("Пожелания к работе: " + details);
+
+    if (event.submitter === shareButton && !shareButton.hidden) {
+      try {
+        await navigator.share({ text: lines.join("\n"), files: [...photos.values()] });
+        quoteFeedback.textContent = "Проверьте сообщение в выбранном приложении и отправьте его в чат Coralkras.";
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          quoteFeedback.textContent = "Не удалось открыть меню. Откройте WhatsApp и приложите фото в чате.";
+        }
+      }
+      return;
+    }
+    if (photos.size) {
+      lines.push("Фото изделия приложу в чате.");
+      quoteFeedback.textContent = "В открывшемся чате приложите выбранные снимки перед отправкой.";
+    }
     const contact = new URL("https://wa.me/79047602766");
-    contact.searchParams.set("text", message);
+    contact.searchParams.set("text", lines.join("\n"));
     window.open(contact.href, "_blank", "noopener,noreferrer");
   });
 })();

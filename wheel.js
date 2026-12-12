@@ -185,7 +185,8 @@ const CoralkrasWheel = (() => {
     return designs;
   }
 
-  function create3D(canvas, framing, buildSubject = createWheelModel) {
+  function create3D(canvas, framing, motionControl, buildSubject = createWheelModel) {
+    const footer = framing.querySelector(".viewer-footer");
     const T = window.THREE;
     const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
     renderer.setClearColor(0x000000, 0);
@@ -313,21 +314,25 @@ const CoralkrasWheel = (() => {
     const base = { x: 0, y: 0, scale: 1 };
     const mouse = { x: 0, y: 0 };
     const view = { x: 0, y: 0, scroll: 0 };
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = true;
     let suspended = false;
     let frame = 0;
+    let seconds = 0;
+    let lastFrame = 0;
     function render(time) {
       frame = 0;
       if (suspended || !visible) return;
-      const motion = !reducedMotion.matches;
-      const seconds = motion ? time / 1000 : 0;
-      const speed = motion ? .075 : 1;
-      const progress = motion ? Math.min(1, Math.max(0, -canvas.getBoundingClientRect().top / canvas.clientHeight)) : 0;
-      view.scroll += (progress - view.scroll) * speed;
-      view.x += ((motion ? mouse.x : 0) - view.x) * speed;
-      view.y += ((motion ? mouse.y : 0) - view.y) * speed;
-      const sway = motion ? Math.sin(seconds * .66) : 0;
+      const motion = motionControl.playing;
+      if (motion) {
+        const height = Math.max(1, canvas.clientHeight);
+        const progress = Math.min(1, Math.max(0, -canvas.getBoundingClientRect().top / height));
+        view.scroll += (progress - view.scroll) * .075;
+        view.x += (mouse.x - view.x) * .075;
+        view.y += (mouse.y - view.y) * .075;
+        if (lastFrame) seconds += Math.min(.08, (time - lastFrame) / 1000);
+      }
+      lastFrame = motion ? time : 0;
+      const sway = Math.sin(seconds * .66);
       group.rotation.x = orientation.x + view.y * .09 + view.scroll * .16;
       group.rotation.y = orientation.y + sway * .41 + view.x * .22 + view.scroll * .44;
       group.rotation.z = -.10 - view.scroll * .16;
@@ -335,15 +340,16 @@ const CoralkrasWheel = (() => {
       group.scale.setScalar(base.scale);
       floor.position.y = -2.1 + view.scroll * .25;
       dust.position.set(view.x * -.07, view.scroll * .28, view.scroll * 1.65);
-      dust.rotation.z = motion ? Math.sin(seconds * .24) * .018 : 0;
+      dust.rotation.z = Math.sin(seconds * .24) * .018;
       for (const [index, fragment] of fragments.entries()) {
-        const drift = motion ? Math.sin(seconds * .75 + index) * .10 : 0;
+        const drift = (Math.sin(seconds * .75 + index) - Math.sin(index)) * .08;
         fragment.mesh.position.set(base.x + fragment.x * base.scale,
           base.y + fragment.y * base.scale + drift + view.scroll * .28, fragment.z);
         fragment.mesh.scale.setScalar(fragment.size * base.scale);
         fragment.mesh.rotation.set(.4 + seconds * .3, index * .3 + seconds * .27, .2);
       }
       renderer.render(scene, camera);
+      canvas.parentElement.classList.add("is-rendered");
       if (motion) refresh();
     }
     function refresh() {
@@ -359,10 +365,13 @@ const CoralkrasWheel = (() => {
       camera.updateProjectionMatrix();
       const stage = canvas.getBoundingClientRect();
       const anchor = framing.getBoundingClientRect();
+      const pinned = getComputedStyle(framing).position === "sticky";
+      const topInset = pinned ? 8 : 0;
+      const modelHeight = pinned ? Math.max(1, anchor.height - footer.offsetHeight - topInset - 10) : anchor.height;
       const unitsPerPixel = 2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * camera.position.z / height;
       base.x = (anchor.left + anchor.width / 2 - stage.left - width / 2) * unitsPerPixel;
-      base.y = (height / 2 - (anchor.top + anchor.height * .46 - stage.top)) * unitsPerPixel;
-      base.scale = Math.min(anchor.width * .99, anchor.height * .87) * unitsPerPixel / 3.48;
+      base.y = (height / 2 - (anchor.top + topInset + modelHeight * .46 - stage.top)) * unitsPerPixel;
+      base.scale = Math.min(anchor.width * .99, modelHeight * .87) * unitsPerPixel / 3.48;
       refresh();
     }
     const resizeObserver = new ResizeObserver(resize);
@@ -372,9 +381,9 @@ const CoralkrasWheel = (() => {
       visible = entry.isIntersecting;
       refresh();
     }).observe(canvas);
-    reducedMotion.addEventListener("change", refresh);
+    motionControl.onChange(refresh);
     window.addEventListener("pointermove", event => {
-      if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+      if (event.pointerType !== "mouse" || !motionControl.playing) return;
       mouse.x = event.clientX / window.innerWidth * 2 - 1;
       mouse.y = event.clientY / window.innerHeight * 2 - 1;
     }, { passive: true });
@@ -408,23 +417,62 @@ const CoralkrasWheel = (() => {
     };
   }
 
-  function bindRotation(canvas, scene, left, right) {
+  function mountMotion(framing, button) {
+    const sceneFrame = framing.closest(".scene-frame");
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const listeners = [];
+    let override;
+    const control = {
+      get playing() { return override ?? !preference.matches; },
+      onChange(listener) { listeners.push(listener); },
+    };
+    function update() {
+      button.setAttribute("aria-pressed", String(control.playing));
+      sceneFrame.classList.toggle("motion-enabled", control.playing);
+      for (const listener of listeners) listener();
+    }
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      override = !control.playing;
+      update();
+    });
+    preference.addEventListener("change", update);
+    update();
+    return control;
+  }
+
+  function bindRotation(canvas, framing, getScene, left, right) {
+    let previewAngle = 0;
+    function turn(dx, dy) {
+      const scene = getScene();
+      if (scene) {
+        scene.turn(dx, dy);
+        return;
+      }
+      previewAngle = Math.max(-48, Math.min(48, previewAngle + dx * 57.3));
+      framing.style.setProperty("--preview-angle", previewAngle + "deg");
+    }
+    left.addEventListener("click", () => turn(-.28));
+    right.addEventListener("click", () => turn(.28));
+    for (const target of [canvas, framing]) bindDragging(target, turn);
+  }
+
+  function bindDragging(canvas, turn) {
     let pointer;
-    left.addEventListener("click", () => scene.turn(-.28));
-    right.addEventListener("click", () => scene.turn(.28));
     canvas.addEventListener("keydown", event => {
+      if (event.target !== canvas) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
-      scene.turn(event.key === "ArrowLeft" ? -.28 : .28);
+      turn(event.key === "ArrowLeft" ? -.28 : .28);
     });
     canvas.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || !event.isPrimary) return;
+      if (event.button !== 0 || !event.isPrimary || event.target.closest("button")) return;
       pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, touch: event.pointerType === "touch" };
       canvas.setPointerCapture(pointer.id);
     });
     canvas.addEventListener("pointermove", event => {
       if (pointer?.id !== event.pointerId) return;
-      scene.turn((event.clientX - pointer.x) * .012, pointer.touch ? 0 : (event.clientY - pointer.y) * .007);
+      turn((event.clientX - pointer.x) * .012, pointer.touch ? 0 : (event.clientY - pointer.y) * .007);
       pointer.x = event.clientX;
       pointer.y = event.clientY;
     });
@@ -436,6 +484,31 @@ const CoralkrasWheel = (() => {
   }
 
   function mountPicker(controls, onChange) {
+    const hero = controls.closest(".hero");
+    const layout = hero.querySelector(".hero-inner");
+    const copy = layout.querySelector(".hero-copy");
+    const frame = layout.querySelector(".scene-space");
+    const viewer = hero.querySelector(".viewer");
+    const parts = hero.querySelector(".part-rail");
+    const partsPosition = document.createComment("Положение моделей на компьютере");
+    const viewerPosition = document.createComment("Положение 3D-сцены на компьютере");
+    const desktop = matchMedia("(min-width: 761px)");
+    viewer.before(viewerPosition);
+    parts?.before(partsPosition);
+    function placeControls() {
+      if (desktop.matches) {
+        viewerPosition.after(viewer);
+        if (parts) partsPosition.after(parts);
+        copy.append(controls);
+      } else {
+        frame.prepend(viewer);
+        if (parts) layout.append(parts);
+        layout.append(controls);
+      }
+    }
+    placeControls();
+    desktop.addEventListener("change", placeControls);
+
     const choices = { model: models, paint: paints, finish: finishes };
     const groups = {
       model: controls.querySelector("#models"),
@@ -493,5 +566,5 @@ const CoralkrasWheel = (() => {
     };
   }
 
-  return { drawFlat, create3D, createWheelModel, bindRotation, mountPicker };
+  return { drawFlat, create3D, createWheelModel, bindRotation, mountMotion, mountPicker };
 })();

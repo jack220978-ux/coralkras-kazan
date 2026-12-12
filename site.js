@@ -4,6 +4,8 @@
   const wheel = CoralkrasWheel;
   const viewer = document.querySelector("#viewer");
   const canvas = document.querySelector("#wheel-3d");
+  const frame = document.querySelector("#scene-space");
+  const motion = wheel.mountMotion(frame, document.querySelector("#motion-toggle"));
   const flatCanvas = document.querySelector("#wheel-flat");
   const hint = document.querySelector("#viewer-hint");
   const preview = document.querySelector("#preview-status");
@@ -22,7 +24,8 @@
   for (const button of document.querySelectorAll("[data-try-finish]")) {
     button.addEventListener("click", () => {
       picker.selectFinish(button.dataset.tryFinish);
-      controls.scrollIntoView({ block: "center" });
+      if (controls.closest(".hero-copy")) controls.closest(".hero").scrollIntoView({ block: "start" });
+      else controls.scrollIntoView({ block: "start" });
     });
   }
 
@@ -45,7 +48,9 @@
 
   function setViewerMode(active) {
     viewer.classList.toggle("has-3d", active);
-    hint.textContent = active ? "Потяните, чтобы повернуть" : "Изображение диска";
+    if (!active) viewer.classList.remove("is-rendered");
+    frame.classList.toggle("is-preview", !active);
+    hint.textContent = active ? "Потяните, чтобы повернуть" : "Эскиз · потяните для наклона";
     canvas.setAttribute("aria-hidden", String(!active));
     flatCanvas.setAttribute("aria-hidden", String(active));
     canvas.tabIndex = active ? 0 : -1;
@@ -53,9 +58,11 @@
 
   picker.sync();
   setViewerMode(false);
+  wheel.bindRotation(canvas, frame, () => contextLost ? null : scene,
+    document.querySelector("#turn-left"), document.querySelector("#turn-right"));
   if (window.THREE) {
     try {
-      scene = wheel.create3D(canvas, document.querySelector("#scene-space"));
+      scene = wheel.create3D(canvas, frame, motion);
       setViewerMode(true);
       canvas.setAttribute("aria-label", "Объёмный диск. Для поворота нажмите стрелки влево и вправо.");
       picker.sync();
@@ -79,5 +86,4 @@
     picker.sync();
   });
 
-  wheel.bindRotation(canvas, scene, document.querySelector("#turn-left"), document.querySelector("#turn-right"));
 })();
