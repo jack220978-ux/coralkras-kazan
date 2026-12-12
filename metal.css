@@ -1,0 +1,37 @@
+.metal-hero .hero-inner { min-height: clamp(585px, 78svh, 820px); }
+.metal-hero .viewer.has-3d #wheel-3d { cursor: default; pointer-events: none; }
+.metal-hero .scene-space { height: clamp(450px, 65svh, 715px); }
+.metal-poster {
+  position: absolute; inset: 0; margin: auto; width: 100%; height: auto; max-height: 100%;
+  object-fit: contain; mask-image: radial-gradient(ellipse, #000 49%, transparent 81%);
+}
+.scene-frame:has(.has-3d) .metal-poster { visibility: hidden; }
+.metal-hero .scene-frame {
+  background: radial-gradient(ellipse at 73% 44%, #18325bc9, transparent 60%),
+    radial-gradient(ellipse at 72% 78%, #3d2f4140, transparent 45%), var(--bg);
+}
+
+.services { padding-block: clamp(44px, 6vw, 90px) clamp(65px, 9vw, 130px); }
+.services-heading { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 10px 32px; margin-bottom: 24px; }
+.services-heading p { max-width: 43ch; margin: 0; color: var(--muted); }
+.objects { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: 14px; }
+.object {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  gap: 24px; min-height: 177px; padding: clamp(16px, 2.1vw, 30px);
+  border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(130deg,#14243cb3,#0c1325);
+}
+.object-highlight { background: radial-gradient(ellipse at 100% 0%,#123d58bc,transparent 74%),#0e1b30; }
+.object h3 { margin: 0; font: 700 clamp(17px, 2vw, 24px)/1.35 var(--head); letter-spacing: -.035em; }
+.object p { color: var(--muted); margin: 8px 0 0; max-width: 48ch; }
+.object-link { color: var(--accent); text-underline-offset: 4px; font-size: 14px; font-weight: 800; }
+.metal-form .quote-fields { grid-template-columns: minmax(0,1fr) minmax(110px,.57fr); }
+.metal-form label:first-child { grid-column: 1 / -1; }
+.metal-form .button { margin-top: 19px; }
+
+@media (max-width: 760px) {
+  .metal-hero .hero-inner { min-height: 0; }
+  .metal-hero .scene-space { height: clamp(260px, 79vw, 435px); }
+  .services-heading, .objects { grid-template-columns: minmax(0,1fr); }
+  .objects { gap: 10px; }
+  .object { min-height: 0; gap: 15px; }
+}

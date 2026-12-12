@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Порошковая покраска металла в Казани. Диски, детали авто и мотоциклов, ограждения, профили и трубы. Демо сайта Coralkras.">
+  <meta name="theme-color" content="#070b16">
+  <title>Порошковая покраска металла в Казани - Coralkras</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="metal.css">
+  <link rel="prefetch" href="site.js" as="script">
+  <script src="assets/three.min.js" defer></script>
+  <script src="wheel.js" defer></script>
+  <script src="metal.js" defer></script>
+</head>
+<body class="metal-home">
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-current="page">
+        <span class="brand-mark" aria-hidden="true"></span><span>CORALKRAS</span>
+      </a>
+      <nav aria-label="Разделы сайта">
+        <a href="#uslugi">Что красим</a>
+        <a href="diski.html">3D-примерка дисков</a>
+        <a href="#kontakt">Контакты</a>
+      </nav>
+      <a class="button button-main header-cta" href="#kontakt">Расчёт по фото</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero metal-hero" aria-labelledby="hero-title">
+      <div class="scene-frame">
+        <div class="viewer" id="viewer" aria-hidden="true"><canvas id="wheel-3d"></canvas></div>
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">Демо для Coralkras · Казань</p>
+            <h1 id="hero-title">Порошковая<br>покраска <em>металла</em></h1>
+            <p class="hero-description">От колёсных дисков и мотодеталей до секций заборов и металлических профилей. Пришлите фото изделия для расчёта.</p>
+            <div class="hero-links">
+              <a class="button button-main" href="#kontakt">Узнать стоимость по фото <span aria-hidden="true">↗</span></a>
+              <a class="link-quiet" href="#uslugi">Что красим</a>
+            </div>
+          </div>
+          <div class="scene-space" id="scene-space">
+            <img class="metal-poster" src="assets/karkas.webp" width="720" height="600" alt="Объёмная модель каркаса из металлических профилей">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap services" id="uslugi" aria-labelledby="services-title">
+      <div class="services-heading">
+        <h2 id="services-title">Что красим</h2>
+        <p>Диски, детали техники и изделия из металла. На фото мастер сможет оценить форму и состояние поверхности.</p>
+      </div>
+      <div class="objects">
+        <article class="object object-highlight">
+          <div>
+            <h3>Авто</h3>
+            <p>Колёсные диски, суппорты и другие металлические детали автомобиля.</p>
+          </div>
+          <a class="button button-main" href="diski.html">Примерить цвет в 3D <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="object">
+          <div>
+            <h3>Мото</h3>
+            <p>Металлические мотодетали. Подножки, рамы и кронштейны можно показать мастеру на фото.</p>
+          </div>
+          <a class="object-link" href="#kontakt" data-item="Мотодетали">Уточнить по фото <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="object">
+          <div>
+            <h3>Вело</h3>
+            <p>Велосипедные рамы и вилки из металла. Возможность покраски уточним по фото.</p>
+          </div>
+          <a class="object-link" href="#kontakt" data-item="Велосипедная рама или вилка">Уточнить по фото <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="object">
+          <div>
+            <h3>Для дома и производства</h3>
+            <p>Секции заборов, профили, трубы и другие изделия. Для крупных деталей укажите габариты.</p>
+          </div>
+          <a class="object-link" href="#kontakt" data-item="Изделие из металла">Уточнить по фото <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="quote" id="kontakt" aria-labelledby="quote-title">
+      <div class="wrap quote-inner">
+        <div class="quote-copy">
+          <h2 id="quote-title">Расчёт по фото</h2>
+          <p>Опишите изделие и укажите габариты. Кнопка подготовит текст для WhatsApp. Фото можно приложить в чате.</p>
+          <address>
+            <strong>Coralkras</strong>
+            <a href="tel:+79047602766">+7 (904) 760-27-66</a>
+            <span>Казань, Южно-Промышленная улица, 20</span>
+            <div class="contact-links">
+              <a class="map-link" href="https://yandex.ru/maps/?rtext=~55.725032%2C49.113942&amp;rtt=auto" target="_blank" rel="noopener">Маршрут ↗</a>
+              <a class="map-link" href="https://t.me/+79047602766" target="_blank" rel="noopener">Telegram ↗</a>
+              <a class="map-link" href="https://max.ru/u/f9LHodD0cOIZo9GgQDXF-HZDzdrsqenmF2K8zy6WhdysatiJZCbLWdMIamY" target="_blank" rel="noopener">MAX ↗</a>
+            </div>
+          </address>
+        </div>
+        <form class="quote-form metal-form" id="quote-form" aria-label="Данные изделия для расчёта">
+          <div class="quote-fields">
+            <label for="item">Что красим
+              <input id="item" name="item" placeholder="Например, секция забора" maxlength="120" required>
+            </label>
+            <label for="size">Размеры
+              <input id="size" name="size" placeholder="Например, 200 × 150 см" maxlength="80">
+            </label>
+            <label for="quantity">Количество
+              <input id="quantity" name="quantity" type="number" min="1" max="9999" step="1" value="1" required inputmode="numeric">
+            </label>
+          </div>
+          <button class="button button-main" type="submit">Написать в WhatsApp <span aria-hidden="true">↗</span></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Coralkras · Казань</span>
+    <a href="diski.html">Порошковая покраска дисков</a>
+    <span>Демо-проект для мастерской</span>
+  </footer>
+</body>
+</html>

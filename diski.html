@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Демо сайта Coralkras. Примерьте рисунок, цвет и фактуру дисков перед порошковой покраской в Казани.">
+  <meta name="theme-color" content="#070b16">
+  <title>Coralkras - порошковая покраска дисков в Казани</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/three.min.js" defer></script>
+  <script src="wheel.js" defer></script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Coralkras - главная страница">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>CORALKRAS</span>
+      </a>
+      <nav aria-label="Разделы сайта">
+        <a href="#primerka">Примерка</a>
+        <a href="index.html#uslugi">Все услуги</a>
+        <a href="#kontakt">Контакты</a>
+      </nav>
+      <a class="button button-main header-cta" href="#kontakt">Узнать стоимость</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="scene-frame">
+        <div class="viewer" id="viewer"><canvas id="wheel-3d" aria-hidden="true"></canvas></div>
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">Демо для Coralkras · Казань</p>
+            <h1 id="hero-title">Порошковая<br>покраска <em>дисков</em></h1>
+            <p class="hero-description">Поверните диск, примерьте цвет и фактуру. Узнайте стоимость покраски своего комплекта в Казани.</p>
+            <div class="hero-links">
+              <a class="button button-main" href="#kontakt">Узнать стоимость <span aria-hidden="true">↗</span></a>
+              <a class="link-quiet" href="#primerka">Примерить цвет</a>
+            </div>
+          </div>
+          <div class="scene-space" id="scene-space">
+            <canvas id="wheel-flat" width="520" height="520" role="img" aria-label="Изображение выбранного диска"></canvas>
+            <div class="viewer-footer">
+              <div>
+                <output id="preview-status">Графит · Металлик</output>
+                <span class="viewer-hint" id="viewer-hint">Потяните, чтобы повернуть</span>
+              </div>
+              <div class="rotation" aria-label="Поворот диска">
+                <button type="button" id="turn-left" aria-label="Повернуть влево">←</button>
+                <button type="button" id="turn-right" aria-label="Повернуть вправо">→</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form class="wrap controls" id="primerka" aria-label="Настройки диска">
+        <fieldset>
+          <legend>Рисунок диска</legend>
+          <div class="segments model-options" id="models"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Цвет <span class="selection-name" id="paint-name">Графит</span></legend>
+          <div class="swatches" id="paints"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Поверхность</legend>
+          <div class="segments" id="finishes"></div>
+        </fieldset>
+        <button class="button button-outline shuffle" type="button" id="shuffle"><span aria-hidden="true">↻</span> Ещё вариант</button>
+      </form>
+      <p class="wrap preview-note">Цвета и поверхности показаны для примерки. Доступность покрытия уточнит мастерская.</p>
+    </section>
+
+    <section class="service wrap" id="pokraska" aria-labelledby="service-title">
+      <div class="service-copy">
+        <h2 id="service-title">Один диск.<br>Три поверхности.</h2>
+        <p>В Coralkras красят металлические изделия порошковой краской. Посмотрите, как мат, глянец и металлик по-разному отражают свет на одном и том же диске.</p>
+      </div>
+      <div class="finish-list" aria-label="Примерить фактуру">
+          <button type="button" data-try-finish="matte"><span><strong>Матовая</strong><small>Ровный цвет и мягкие блики</small></span><span aria-hidden="true">↗</span></button>
+          <button type="button" data-try-finish="gloss"><span><strong>Глянцевая</strong><small>Гладкая поверхность и чёткие отражения</small></span><span aria-hidden="true">↗</span></button>
+          <button type="button" data-try-finish="metal"><span><strong>Металлик</strong><small>Мелкое зерно мерцает под светом</small></span><span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <aside class="wrap related">
+      <div>
+        <strong>Что ещё красим</strong>
+        <p>Мотодетали, секции заборов, профили, трубы и другие изделия из металла.</p>
+      </div>
+      <a class="button button-outline" href="index.html#uslugi">Смотреть все услуги <span aria-hidden="true">↗</span></a>
+    </aside>
+
+    <section class="quote" id="kontakt" aria-labelledby="quote-title">
+      <div class="wrap quote-inner">
+        <div class="quote-copy">
+          <h2 id="quote-title">Узнайте стоимость покраски</h2>
+          <p>Укажите размер и количество дисков. В WhatsApp можно добавить фото, чтобы мастер оценил состояние покрытия.</p>
+          <address>
+            <strong>Coralkras</strong>
+            <a href="tel:+79047602766">+7 (904) 760-27-66</a>
+            <span>Казань, Южно-Промышленная улица, 20</span>
+            <div class="contact-links">
+              <a class="map-link" href="https://yandex.ru/maps/?rtext=~55.725032%2C49.113942&amp;rtt=auto" target="_blank" rel="noopener">Маршрут ↗</a>
+              <a class="map-link" href="https://t.me/+79047602766" target="_blank" rel="noopener">Telegram ↗</a>
+              <a class="map-link" href="https://max.ru/u/f9LHodD0cOIZo9GgQDXF-HZDzdrsqenmF2K8zy6WhdysatiJZCbLWdMIamY" target="_blank" rel="noopener">MAX ↗</a>
+            </div>
+          </address>
+        </div>
+        <form class="quote-form" id="quote-form" aria-label="Данные для расчёта">
+          <div class="quote-fields">
+            <label for="diameter">Диаметр
+              <select id="diameter" name="diameter">
+                <option value="">Уточню позже</option>
+                <option>R13</option><option>R14</option><option>R15</option><option>R16</option><option>R17</option><option>R18</option>
+                <option>R19</option><option>R20</option><option>R21</option><option>R22</option><option>R23</option><option>R24</option><option>Другой</option>
+              </select>
+            </label>
+            <label for="quantity">Количество
+              <input id="quantity" name="quantity" type="number" min="1" max="99" step="1" value="4" required inputmode="numeric">
+            </label>
+          </div>
+          <div class="order-selection"><span>Выбранное покрытие</span><output id="order-finish">Графит · Металлик</output></div>
+          <button class="button button-main" type="submit">Написать в WhatsApp <span aria-hidden="true">↗</span></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Coralkras · Казань</span>
+    <a href="index.html">Порошковая покраска металла</a>
+    <span>Демо-проект для мастерской</span>
+  </footer>
+</body>
+</html>
