@@ -31,9 +31,9 @@
   </header>
 
   <main id="top">
-    <section class="hero metal-hero" aria-labelledby="hero-title">
+    <section class="hero metal-hero" id="scena" aria-labelledby="hero-title">
       <div class="scene-frame">
-        <div class="viewer" id="viewer" aria-hidden="true"><canvas id="wheel-3d"></canvas></div>
+        <div class="viewer" id="viewer"><canvas id="wheel-3d" aria-hidden="true" aria-label="Объёмная деталь. Нажмите стрелки влево или вправо для поворота."></canvas></div>
         <div class="wrap hero-inner">
           <div class="hero-copy">
             <p class="eyebrow">Демо для Coralkras · Казань</p>
@@ -41,14 +41,49 @@
             <p class="hero-description">От колёсных дисков и мотодеталей до секций заборов и металлических профилей. Пришлите фото изделия для расчёта.</p>
             <div class="hero-links">
               <a class="button button-main" href="#kontakt">Узнать стоимость по фото <span aria-hidden="true">↗</span></a>
-              <a class="link-quiet" href="#uslugi">Что красим</a>
+              <a class="link-quiet" href="#primerka" data-show-part="disk">Примерить цвет диска</a>
             </div>
           </div>
           <div class="scene-space" id="scene-space">
-            <img class="metal-poster" src="assets/karkas.webp" width="720" height="600" alt="Объёмная модель каркаса из металлических профилей">
+            <canvas id="wheel-flat" width="520" height="520" role="img" aria-label="Изображение выбранного диска" hidden></canvas>
+            <img class="metal-poster" src="assets/detal-frame.webp" width="720" height="600" alt="Сцепленные рамы из металлического профиля">
+            <div class="viewer-footer">
+              <div>
+                <output id="part-name">Каркас из металлического профиля</output>
+                <span class="viewer-hint" id="part-hint">Потяните, чтобы повернуть</span>
+              </div>
+              <div class="rotation" aria-label="Поворот детали">
+                <button type="button" id="part-left" aria-label="Повернуть влево">←</button>
+                <button type="button" id="part-right" aria-label="Повернуть вправо">→</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+      <div class="wrap part-rail" id="detali">
+        <span class="rail-label">Выберите деталь</span>
+        <div class="detail-tabs" role="group" aria-label="Объёмные модели">
+          <button type="button" data-select-part="disk" aria-pressed="false">Диск</button>
+          <button type="button" data-select-part="velo" aria-pressed="false">Велорама</button>
+          <button type="button" data-select-part="moto" aria-pressed="false">Мотокронштейн</button>
+          <button type="button" data-select-part="frame" aria-pressed="true">Каркас</button>
+        </div>
+      </div>
+      <form class="wrap controls detail-rail" id="primerka" aria-label="Настройки диска" hidden>
+        <fieldset>
+          <legend>Рисунок диска</legend>
+          <div class="segments model-options" id="models"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Цвет <span class="selection-name" id="paint-name">Графит</span></legend>
+          <div class="swatches" id="paints"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Поверхность</legend>
+          <div class="segments" id="finishes"></div>
+        </fieldset>
+        <button class="button button-outline shuffle" type="button" id="shuffle"><span aria-hidden="true">↻</span> Ещё вариант</button>
+      </form>
     </section>
 
     <section class="wrap services" id="uslugi" aria-labelledby="services-title">
@@ -57,33 +92,42 @@
         <p>Диски, детали техники и изделия из металла. На фото мастер сможет оценить форму и состояние поверхности.</p>
       </div>
       <div class="objects">
-        <article class="object object-highlight">
+        <article class="object">
           <div>
             <h3>Авто</h3>
             <p>Колёсные диски, суппорты и другие металлические детали автомобиля.</p>
           </div>
-          <a class="button button-main" href="diski.html">Примерить цвет в 3D <span aria-hidden="true">↗</span></a>
+          <a class="object-link" href="diski.html">Примерить цвет диска <span aria-hidden="true">↗</span></a>
         </article>
         <article class="object">
           <div>
             <h3>Мото</h3>
             <p>Металлические мотодетали. Подножки, рамы и кронштейны можно показать мастеру на фото.</p>
           </div>
-          <a class="object-link" href="#kontakt" data-item="Мотодетали">Уточнить по фото <span aria-hidden="true">↗</span></a>
+          <div class="object-actions">
+            <a class="object-link" href="#scena" data-show-part="moto">Посмотреть в 3D <span aria-hidden="true">↗</span></a>
+            <a class="link-quiet" href="#kontakt" data-item="Мотодетали">Уточнить по фото</a>
+          </div>
         </article>
         <article class="object">
           <div>
             <h3>Вело</h3>
             <p>Велосипедные рамы и вилки из металла. Возможность покраски уточним по фото.</p>
           </div>
-          <a class="object-link" href="#kontakt" data-item="Велосипедная рама или вилка">Уточнить по фото <span aria-hidden="true">↗</span></a>
+          <div class="object-actions">
+            <a class="object-link" href="#scena" data-show-part="velo">Посмотреть в 3D <span aria-hidden="true">↗</span></a>
+            <a class="link-quiet" href="#kontakt" data-item="Велосипедная рама или вилка">Уточнить по фото</a>
+          </div>
         </article>
         <article class="object">
           <div>
             <h3>Для дома и производства</h3>
             <p>Секции заборов, профили, трубы и другие изделия. Для крупных деталей укажите габариты.</p>
           </div>
-          <a class="object-link" href="#kontakt" data-item="Изделие из металла">Уточнить по фото <span aria-hidden="true">↗</span></a>
+          <div class="object-actions">
+            <a class="object-link" href="#scena" data-show-part="frame">Посмотреть в 3D <span aria-hidden="true">↗</span></a>
+            <a class="link-quiet" href="#kontakt" data-item="Изделие из металла">Уточнить по фото</a>
+          </div>
         </article>
       </div>
     </section>

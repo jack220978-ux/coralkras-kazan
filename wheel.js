@@ -260,7 +260,7 @@ const CoralkrasWheel = (() => {
     const floor = new T.GridHelper(30, 36, 0x476a99, 0x24304a);
     floor.position.set(0, -2.1, -5);
     floor.material.transparent = true;
-    floor.material.opacity = .38;
+    floor.material.opacity = .47;
     floor.material.depthWrite = false;
     scene.add(floor);
 
@@ -287,7 +287,7 @@ const CoralkrasWheel = (() => {
     }
     stars.setAttribute("position", new T.Float32BufferAttribute(starPositions, 3));
     const dust = new T.Points(stars, new T.PointsMaterial({
-      color: 0xb5d9ff, map: starTexture, size: .055, opacity: .72,
+      color: 0xb5d9ff, map: starTexture, size: .067, opacity: .82,
       transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     }));
     scene.add(dust);
@@ -329,9 +329,9 @@ const CoralkrasWheel = (() => {
       view.y += ((motion ? mouse.y : 0) - view.y) * speed;
       const sway = motion ? Math.sin(seconds * .66) : 0;
       group.rotation.x = orientation.x + view.y * .09 + view.scroll * .16;
-      group.rotation.y = orientation.y + sway * .23 + view.x * .15 + view.scroll * .34;
+      group.rotation.y = orientation.y + sway * .41 + view.x * .22 + view.scroll * .44;
       group.rotation.z = -.10 - view.scroll * .16;
-      group.position.set(base.x + view.x * .105, base.y + sway * .055 + view.y * .075 + view.scroll * .45, view.scroll * .67);
+      group.position.set(base.x + view.x * .13, base.y + sway * .105 + view.y * .09 + view.scroll * .48, view.scroll * .85);
       group.scale.setScalar(base.scale);
       floor.position.y = -2.1 + view.scroll * .25;
       dust.position.set(view.x * -.07, view.scroll * .28, view.scroll * 1.65);
@@ -398,10 +398,100 @@ const CoralkrasWheel = (() => {
         orientation.x = Math.max(-.57, Math.min(.46, orientation.x + dy));
         refresh();
       },
+      pose(x, y) {
+        orientation.x = x;
+        orientation.y = y;
+        refresh();
+      },
       suspend() { suspended = true; },
       resume() { suspended = false; resize(); },
     };
   }
 
-  return { paints, finishes, models, drawFlat, create3D };
+  function bindRotation(canvas, scene, left, right) {
+    let pointer;
+    left.addEventListener("click", () => scene.turn(-.28));
+    right.addEventListener("click", () => scene.turn(.28));
+    canvas.addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      scene.turn(event.key === "ArrowLeft" ? -.28 : .28);
+    });
+    canvas.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, touch: event.pointerType === "touch" };
+      canvas.setPointerCapture(pointer.id);
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (pointer?.id !== event.pointerId) return;
+      scene.turn((event.clientX - pointer.x) * .012, pointer.touch ? 0 : (event.clientY - pointer.y) * .007);
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    });
+    for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      canvas.addEventListener(eventName, event => {
+        if (pointer?.id === event.pointerId) pointer = undefined;
+      });
+    }
+  }
+
+  function mountPicker(controls, onChange) {
+    const choices = { model: models, paint: paints, finish: finishes };
+    const groups = {
+      model: controls.querySelector("#models"),
+      paint: controls.querySelector("#paints"),
+      finish: controls.querySelector("#finishes"),
+    };
+    const state = { model: models[2], paint: paints[2], finish: finishes[2] };
+    function sync() {
+      controls.querySelector("#paint-name").textContent = state.paint.label;
+      for (const [key, group] of Object.entries(groups)) {
+        for (const button of group.querySelectorAll("button")) {
+          button.setAttribute("aria-pressed", String(button.value === state[key].id));
+        }
+      }
+      onChange(state);
+    }
+    for (const [key, group] of Object.entries(groups)) {
+      for (const choice of choices[key]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.value = choice.id;
+        if (key === "paint") {
+          button.className = "swatch";
+          button.setAttribute("aria-label", choice.label);
+          button.title = choice.label;
+          button.style.setProperty("--paint", choice.hex);
+          const dot = document.createElement("i");
+          dot.setAttribute("aria-hidden", "true");
+          button.append(dot);
+        } else {
+          button.textContent = choice.control || choice.label;
+        }
+        button.addEventListener("click", () => {
+          state[key] = choice;
+          sync();
+        });
+        group.append(button);
+      }
+    }
+    controls.querySelector("#shuffle").addEventListener("click", () => {
+      for (const [key, list] of Object.entries(choices)) {
+        const others = list.filter(choice => choice !== state[key]);
+        state[key] = others[Math.floor(Math.random() * others.length)];
+      }
+      sync();
+    });
+    controls.addEventListener("submit", event => event.preventDefault());
+    return {
+      state, sync,
+      selectFinish(id) {
+        state.finish = finishes.find(finish => finish.id === id);
+        sync();
+        groups.finish.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+      },
+    };
+  }
+
+  return { drawFlat, create3D, createWheelModel, bindRotation, mountPicker };
 })();

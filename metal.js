@@ -1,57 +1,108 @@
 "use strict";
 
 function buildCoralkrasFrame(T, group, painted) {
-  painted.color.set("#7490a6");
-  painted.metalness = .77;
-  painted.roughness = .28;
-  painted.clearcoat = .32;
-
-  const brace = new T.MeshPhysicalMaterial({ color: 0x536e86, metalness: .72, roughness: .35, envMapIntensity: 1.14 });
-  const edge = new T.LineBasicMaterial({ color: 0xa6d3ee, transparent: true, opacity: .32 });
-  const plate = new T.MeshStandardMaterial({ color: 0x304c62, metalness: .66, roughness: .32 });
-  const bolt = new T.MeshStandardMaterial({ color: 0x98b8ca, metalness: .8, roughness: .28 });
-  const direction = new T.Vector3(0, 1, 0);
-
-  function beam(from, to, width, material = painted) {
-    const start = new T.Vector3(...from);
-    const end = new T.Vector3(...to);
-    const vector = end.clone().sub(start);
-    const geometry = new T.BoxGeometry(width, vector.length() + width * .25, width);
-    const mesh = new T.Mesh(geometry, material);
-    mesh.position.copy(start.addScaledVector(vector, .5));
-    mesh.quaternion.setFromUnitVectors(direction, vector.normalize());
-    mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry), edge));
+  const points = [[-.98,-.64],[-.66,-1.01],[.58,-1.01],[.99,-.64],[.99,.57],[.57,.99],[-.64,.99],[-.98,.57]];
+  const loops = [
+    { x:-.57, y:.10, z:0, sx:1, sy:1.11, rx:.12, ry:-.11, rz:-.17, color:"#446978" },
+    { x:.70, y:-.04, z:.02, sx:.93, sy:.95, rx:1.24, ry:.12, rz:.24, color:"#637d8f" },
+  ];
+  for (const loop of loops) {
+    const outer = new T.Shape(points.map(([x,y]) => new T.Vector2(x,y)));
+    const opening = new T.Path(points.slice().reverse().map(([x,y]) => new T.Vector2(x*.70,y*.72)));
+    outer.holes.push(opening);
+    const geometry = new T.ExtrudeGeometry(outer, {
+      depth:.23, bevelEnabled:true, bevelSize:.051, bevelThickness:.049, bevelSegments:4, curveSegments:4,
+    });
+    geometry.translate(0,0,-.115);
+    const coating = painted.clone();
+    coating.color.set(loop.color);
+    coating.metalness = .82;
+    coating.roughness = .27;
+    coating.clearcoat = .49;
+    const mesh = new T.Mesh(geometry, coating);
+    mesh.position.set(loop.x,loop.y,loop.z);
+    mesh.rotation.set(loop.rx,loop.ry,loop.rz);
+    mesh.scale.set(loop.sx,loop.sy,1);
     group.add(mesh);
   }
-
-  const left = -1.42;
-  const right = 1.42;
-  const low = -1.03;
-  const high = 1.03;
-  const rear = -.65;
-  const front = .65;
-
-  for (const x of [left, right]) {
-    for (const z of [rear, front]) {
-      beam([x, low, z], [x, high, z], .142);
-      const foot = new T.Mesh(new T.BoxGeometry(.34, .055, .34), plate);
-      foot.position.set(x, low - .071, z);
-      group.add(foot);
-      for (const offset of [-.105, .105]) {
-        const fastener = new T.Mesh(new T.CylinderGeometry(.026, .026, .028, 6), bolt);
-        fastener.position.set(x + offset, low - .03, z + offset);
-        group.add(fastener);
-      }
-    }
-    for (const y of [low, high, -.05]) beam([x, y, rear], [x, y, front], y === -.05 ? .083 : .142);
-  }
-  for (const z of [rear, front]) {
-    for (const y of [low, high, -.05]) beam([left, y, z], [right, y, z], y === -.05 ? .094 : .142);
-  }
-  beam([left, low, rear], [right, high, rear], .084, brace);
-  beam([right, low, rear + .045], [left, high, rear + .045], .084, brace);
-  for (const x of [-.71, 0, .71]) beam([x, low, rear], [x, low, front], .083, brace);
 }
+
+function buildCoralkrasBike(T, group, material) {
+  material.color.set("#277768");
+  material.metalness = .68;
+  material.roughness = .29;
+  material.clearcoat = .58;
+  const axis = new T.Vector3(0, 1, 0);
+  function tube(a, b, radiusA, radiusB = radiusA) {
+    const from = new T.Vector3(...a);
+    const to = new T.Vector3(...b);
+    const delta = to.clone().sub(from);
+    const mesh = new T.Mesh(new T.CylinderGeometry(radiusB, radiusA, delta.length(), 28), material);
+    mesh.position.copy(from.addScaledVector(delta, .5));
+    mesh.quaternion.setFromUnitVectors(axis, delta.normalize());
+    group.add(mesh);
+  }
+  const seat = [-.45,.78,0];
+  const crank = [-.10,-.62,0];
+  const head = [1.29,.55,0];
+  const base = [1.16,.11,0];
+  tube(seat, head, .077, .106);
+  tube(crank, base, .132, .101);
+  tube(crank, seat, .106, .074);
+  tube([1.13,.04,0], [1.32,.62,0], .119);
+  tube([-.06,-.62,-.21], [-.06,-.62,.21], .15);
+  tube([-.49,.77,0], [-.53,.91,0], .084);
+  for (const side of [-1, 1]) {
+    const drop = [-1.55,-.41,side*.195];
+    tube([-.45,.70,side*.04], drop, .056, .037);
+    tube([-.12,-.64,side*.12], drop, .074, .048);
+    tube([-1.55,-.41,side*.14], [-1.55,-.41,side*.26], .087);
+  }
+}
+
+function buildCoralkrasBracket(T, group, material) {
+  material.color.set("#9d603d");
+  material.metalness = .72;
+  material.roughness = .29;
+  material.clearcoat = .37;
+  function plate(points, holes, depth) {
+    const shape = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)));
+    for (const [x, y, radius] of holes) {
+      const cut = new T.Path();
+      cut.absarc(x, y, radius, 0, 2 * Math.PI, true);
+      shape.holes.push(cut);
+    }
+    return new T.Mesh(new T.ExtrudeGeometry(shape, {
+      depth, bevelEnabled:true, bevelSegments:4, bevelSize:.06, bevelThickness:.055, curveSegments:28,
+    }), material);
+  }
+  const flange = plate(
+    [[-1.45,-.72],[-1.46,.47],[-1.08,.86],[-.49,.84],[-.18,1.02],[1.00,1.02],[1.37,.67],[1.34,-.72]],
+    [[-1.04,.35,.225], [.59,.49,.31], [.89,-.32,.15], [-.85,-.35,.14]], .27,
+  );
+  flange.position.z = -.59;
+  group.add(flange);
+  const foot = plate(
+    [[-1.44,-.74],[1.39,-.74],[1.35,.68],[1.13,.95],[-1.03,.95],[-1.45,.63]],
+    [[-1.00,.51,.15],[.94,.51,.15]], .2,
+  );
+  foot.rotation.x = -Math.PI / 2;
+  foot.position.set(0,-.82,.1);
+  group.add(foot);
+  for (const x of [-1.22,1.15]) {
+    const rib = plate([[-.48,-.65],[.83,-.65],[-.48,.55]], [], .085);
+    rib.rotation.y = -Math.PI / 2;
+    rib.position.set(x,-.05,0);
+    group.add(rib);
+  }
+}
+
+const coralkrasParts = {
+  velo: { label:"Велосипедная рама", poster:"assets/detal-velo.webp", build:buildCoralkrasBike, pose:[-.17,-.34] },
+  moto: { label:"Мотокронштейн", poster:"assets/detal-moto.webp", build:buildCoralkrasBracket, pose:[-.29,-.63] },
+  disk: { label:"Колёсный диск", pose:[-.18,-.58], build:CoralkrasWheel.createWheelModel },
+  frame: { label:"Каркас из металлического профиля", poster:"assets/detal-frame.webp", build:buildCoralkrasFrame, pose:[-.28,-.48] },
+};
 
 (() => {
   const stage = document.querySelector("#viewer");
@@ -59,23 +110,87 @@ function buildCoralkrasFrame(T, group, painted) {
   const frame = document.querySelector("#scene-space");
   const form = document.querySelector("#quote-form");
   const item = document.querySelector("#item");
+  const poster = frame.querySelector("img");
+  const flat = frame.querySelector("#wheel-flat");
+  const controls = document.querySelector("#primerka");
+  const name = document.querySelector("#part-name");
+  const hint = document.querySelector("#part-hint");
+  const buttons = Array.from(document.querySelectorAll("[data-select-part]"));
+  const models = {};
+  let selected = "frame";
+  let scene;
+  let active3D = false;
+  const picker = CoralkrasWheel.mountPicker(controls, ({ model, paint, finish }) => {
+    name.value = paint.label + " · " + finish.label;
+    flat.setAttribute("aria-label","Диск «" + model.label + "», " + paint.label + ", " + finish.label);
+    CoralkrasWheel.drawFlat(flat, model, paint, finish);
+    if (active3D) scene.style(model, paint, finish);
+  });
 
+  function showPart(id) {
+    const part = coralkrasParts[id];
+    selected = id;
+    const isWheel = id === "disk";
+    controls.hidden = !isWheel;
+    flat.hidden = !isWheel;
+    poster.hidden = isWheel;
+    if (isWheel) {
+      picker.sync();
+    } else {
+      name.value = part.label;
+      poster.src = part.poster;
+      poster.alt = "Образец: " + part.label;
+    }
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(button.dataset.selectPart === id));
+    }
+    for (const [key, model] of Object.entries(models)) model.visible = key === id;
+    scene?.pose(...part.pose);
+  }
+
+  function setViewerMode(active) {
+    active3D = active;
+    stage.classList.toggle("has-3d",active);
+    canvas.setAttribute("aria-hidden",String(!active));
+    canvas.tabIndex = active ? 0 : -1;
+    hint.textContent = active ? "Потяните, чтобы повернуть" : "Изображение детали";
+  }
+
+  setViewerMode(false);
   if (window.THREE) {
     try {
-      const scene = CoralkrasWheel.create3D(canvas, frame, buildCoralkrasFrame);
-      stage.classList.add("has-3d");
+      scene = CoralkrasWheel.create3D(canvas, frame, (T, root, material) => {
+        let wheelDesigns;
+        for (const [id, part] of Object.entries(coralkrasParts)) {
+          const model = new T.Group();
+          if (id === "disk") wheelDesigns = part.build(T, model, material);
+          else part.build(T, model, material.clone());
+          models[id] = model;
+          root.add(model);
+        }
+        return wheelDesigns;
+      });
+      setViewerMode(true);
+      CoralkrasWheel.bindRotation(canvas, scene, document.querySelector("#part-left"), document.querySelector("#part-right"));
       canvas.addEventListener("webglcontextlost", event => {
         event.preventDefault();
         scene.suspend();
-        stage.classList.remove("has-3d");
+        setViewerMode(false);
       });
       canvas.addEventListener("webglcontextrestored", () => {
-        stage.classList.add("has-3d");
+        setViewerMode(true);
         scene.resume();
+        showPart(selected);
       });
     } catch {
-      stage.classList.remove("has-3d");
+      scene = undefined;
+      setViewerMode(false);
     }
+  }
+  showPart(selected);
+  for (const button of buttons) button.addEventListener("click", () => showPart(button.dataset.selectPart));
+  for (const link of document.querySelectorAll("[data-show-part]")) {
+    link.addEventListener("click", () => showPart(link.dataset.showPart));
   }
 
   for (const link of document.querySelectorAll("[data-item]")) {
